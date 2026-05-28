@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Order History</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 30px; background: #f6f7fb; color: #222; }
+    nav { margin-bottom: 20px; }
+    nav a { margin-right: 12px; color: #2563eb; text-decoration: none; }
+    table { border-collapse: collapse; width: 100%; background: white; }
+    th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+    th { background: #222; color: white; }
+    .lookup { margin: 12px 0 20px 0; background: white; padding: 14px; border: 1px solid #ddd; max-width: 460px; }
+    .lookup label { display: block; margin-bottom: 6px; font-weight: bold; }
+    .lookup input, .lookup button { padding: 8px; }
+    .lookup button { background: #222; color: white; border: none; cursor: pointer; margin-left: 6px; }
+    #message { margin-top: 12px; font-weight: bold; }
+    .empty { padding: 20px; background: white; border: 1px solid #ddd; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="products.html">Products</a>
+    <a href="register.html">Register</a>
+    <a href="login.html">Login</a>
+    <a href="order.html">Order</a>
+    <a href="orders.html">My Orders</a>
+    <a href="admin.html">Admin</a>
+  </nav>
+
+  <h1>My Order History</h1>
+  <p id="welcome"></p>
+
+  <div class="lookup">
+    <label>Look up by CustomerID</label>
+    <input id="customerIdInput" type="number" min="1" value="1">
+    <button onclick="loadOrders()">Load Orders</button>
+  </div>
+
+  <div id="resultsContainer">
+    <div class="empty">Enter a CustomerID and click "Load Orders".</div>
+  </div>
+
+  <script>
+    const API_URL = window.location.origin;
+
+    const stored = localStorage.getItem('customer');
+    if (stored) {
+      const customer = JSON.parse(stored);
+      document.getElementById('welcome').textContent = `Welcome, ${customer.Name} (CustomerID: ${customer.CustomerID}).`;
+      document.getElementById('customerIdInput').value = customer.CustomerID;
+      loadOrders();
+    }
+
+    async function loadOrders() {
+      const customerId = document.getElementById('customerIdInput').value;
+      const response = await fetch(`${API_URL}/orders/customer/${customerId}`);
+      const orders = await response.json();
+      const container = document.getElementById('resultsContainer');
+
+      if (!Array.isArray(orders) || orders.length === 0) {
+        container.innerHTML = '<div class="empty">No orders found for this customer.</div>';
+        return;
+      }
+
+      container.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>OrderID</th>
+              <th>Date</th>
+              <th>Product</th>
+              <th>Qty</th>
+              <th>Size</th>
+              <th>Color</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th>Payment</th>
+              <th>Shipment</th>
+              <th>Tracking</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${orders.map(o => `
+              <tr>
+                <td>${o.OrderID}</td>
+                <td>${new Date(o.OrderDate).toLocaleString()}</td>
+                <td>${o.ProductName}</td>
+                <td>${o.Quantity}</td>
+                <td>${o.Size}</td>
+                <td>${o.Color}</td>
+                <td>$${o.TotalAmount}</td>
+                <td>${o.OrderStatus}</td>
+                <td>${o.PaymentStatus || '-'}</td>
+                <td>${o.ShipmentStatus || '-'}</td>
+                <td>${o.TrackingNumber || '-'}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+  </script>
+</body>
+</html>

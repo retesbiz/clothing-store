@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 30px; background: #f6f7fb; color: #222; }
+    nav { margin-bottom: 20px; }
+    nav a { margin-right: 12px; color: #2563eb; text-decoration: none; }
+    table { border-collapse: collapse; width: 100%; background: white; margin-bottom: 30px; }
+    th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+    th { background: #222; color: white; }
+    input, select { padding: 6px; }
+    button { padding: 6px 10px; cursor: pointer; margin-right: 5px; }
+    #message { font-weight: bold; }
+    form.add-form { max-width: 540px; background: white; padding: 18px; border: 1px solid #ddd; margin-bottom: 30px; }
+    form.add-form label { display: block; margin-top: 10px; }
+    form.add-form input, form.add-form select, form.add-form textarea {
+      width: 100%; padding: 8px; margin-top: 5px; box-sizing: border-box;
+    }
+    form.add-form button { margin-top: 14px; background: #222; color: white; border: none; padding: 10px; width: 100%; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="products.html">Products</a>
+    <a href="register.html">Register</a>
+    <a href="login.html">Login</a>
+    <a href="order.html">Order</a>
+    <a href="orders.html">My Orders</a>
+    <a href="admin.html">Admin</a>
+  </nav>
+
+  <h1>Admin Dashboard</h1>
+  <p id="message"></p>
+
+  <h2>Add New Product</h2>
+  <form id="addProductForm" class="add-form">
+    <label>Product Name</label>
+    <input name="ProductName" required>
+
+    <label>Description</label>
+    <textarea name="Description"></textarea>
+
+    <label>Price</label>
+    <input name="Price" type="number" step="0.01" min="0.01" required>
+
+    <label>Stock Quantity</label>
+    <input name="StockQuantity" type="number" min="0" value="0" required>
+
+    <label>Category</label>
+    <select name="CategoryID" id="categorySelect" required></select>
+
+    <label>AdminID</label>
+    <input name="AdminID" type="number" value="1" required>
+
+    <button type="submit">Add Product</button>
+  </form>
+
+  <h2>Manage Products</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Price</th>
+        <th>Stock</th>
+        <th>Category</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="productTable"></tbody>
+  </table>
+
+  <h2>Orders</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>OrderID</th>
+        <th>Customer</th>
+        <th>Date</th>
+        <th>Total</th>
+        <th>Order Status</th>
+        <th>Payment</th>
+        <th>Shipment</th>
+        <th>Update Status</th>
+      </tr>
+    </thead>
+    <tbody id="orderTable"></tbody>
+  </table>
+
+  <script>
+    const API_URL = window.location.origin;
+
+    async function loadCategories() {
+      const response = await fetch(`${API_URL}/categories`);
+      const categories = await response.json();
+      document.getElementById('categorySelect').innerHTML = categories
+        .map(c => `<option value="${c.CategoryID}">${c.CategoryName}</option>`).join('');
+    }
+
+    async function loadProducts() {
+      const response = await fetch(`${API_URL}/products`);
+      const products = await response.json();
+      const table = document.getElementById('productTable');
+
+      table.innerHTML = products.map(product => `
+        <tr>
+          <td>${product.ProductID}</td>
+          <td>${product.ProductName}</td>
+          <td>$${product.Price}</td>
+          <td><input id="stock-${product.ProductID}" type="number" min="0" value="${product.StockQuantity}" style="width:80px"></td>
+          <td>${product.CategoryName}</td>
+          <td>
+            <button onclick="updateStock(${product.ProductID})">Update Stock</button>
+            <button onclick="deleteProduct(${product.ProductID})">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function updateStock(productID) {
+      const stockValue = document.getElementById(`stock-${productID}`).value;
+
+      const response = await fetch(`${API_URL}/admin/products/${productID}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ StockQuantity: Number(stockValue) })
+      });
+
+      const result = await response.json();
+      document.getElementById('message').textContent = result.message;
+      loadProducts();
+    }
+
+    async function deleteProduct(productID) {
+      const response = await fetch(`${API_URL}/admin/products/${productID}`, { method: 'DELETE' });
+      const result = await response.json();
+      document.getElementById('message').textContent = result.message;
+      loadProducts();
+    }
+
+    document.getElementById('addProductForm').addEventListener('submit', async function(event) {
+      event.preventDefault();
+      const formData = new FormData(event.target);
+      const product = Object.fromEntries(formData.entries());
+      product.Price = Number(product.Price);
+      product.StockQuantity = Number(product.StockQuantity);
+      product.CategoryID = Number(product.CategoryID);
+      product.AdminID = Number(product.AdminID);
+
+      const response = await fetch(`${API_URL}/admin/products`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(product)
+      });
+      const result = await response.json();
+      document.getElementById('message').textContent = response.ok
+        ? `${result.message} (ProductID: ${result.ProductID})`
+        : (result.message || 'Failed to add product');
+      event.target.reset();
+      loadProducts();
+    });
+
+    async function loadOrders() {
+      const response = await fetch(`${API_URL}/admin/orders`);
+      const orders = await response.json();
+      const table = document.getElementById('orderTable');
+
+      table.innerHTML = orders.map(order => `
+        <tr>
+          <td>${order.OrderID}</td>
+          <td>${order.CustomerName}</td>
+          <td>${new Date(order.OrderDate).toLocaleString()}</td>
+          <td>$${order.TotalAmount}</td>
+          <td>${order.OrderStatus}</td>
+          <td>${order.PaymentStatus || '-'}</td>
+          <td>${order.ShipmentStatus || '-'}</td>
+          <td>
+            <select id="status-${order.OrderID}">
+              <option ${order.OrderStatus === 'Processing' ? 'selected' : ''}>Processing</option>
+              <option ${order.OrderStatus === 'Shipped' ? 'selected' : ''}>Shipped</option>
+              <option ${order.OrderStatus === 'Completed' ? 'selected' : ''}>Completed</option>
+            </select>
+            <button onclick="updateOrderStatus(${order.OrderID})">Update</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function updateOrderStatus(orderID) {
+      const status = document.getElementById(`status-${orderID}`).value;
+      const response = await fetch(`${API_URL}/admin/orders/${orderID}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ OrderStatus: status })
+      });
+      const result = await response.json();
+      document.getElementById('message').textContent = result.message;
+      loadOrders();
+    }
+
+    loadCategories();
+    loadProducts();
+    loadOrders();
+  </script>
+</body>
+</html>

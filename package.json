@@ -1,0 +1,17 @@
+{
+  "name": "clothing-store-project",
+  "version": "1.0.0",
+  "description": "Minimal Online Clothing Store Database System project",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.18.3",
+    "mysql2": "^3.9.2"
+  }
+}

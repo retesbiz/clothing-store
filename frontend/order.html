@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Order</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 30px; background: #f6f7fb; color: #222; }
+    nav { margin-bottom: 20px; }
+    nav a { margin-right: 12px; color: #2563eb; text-decoration: none; }
+    form { max-width: 420px; background: white; padding: 20px; border: 1px solid #ddd; }
+    label { display: block; margin-top: 12px; }
+    input, select, textarea, button { width: 100%; padding: 8px; margin-top: 5px; box-sizing: border-box; }
+    button { margin-top: 18px; background: #222; color: white; border: none; cursor: pointer; }
+    #message { margin-top: 15px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="products.html">Products</a>
+    <a href="register.html">Register</a>
+    <a href="login.html">Login</a>
+    <a href="order.html">Order</a>
+    <a href="orders.html">My Orders</a>
+    <a href="admin.html">Admin</a>
+  </nav>
+
+  <h1>Create Order</h1>
+  <form id="orderForm">
+    <label>CustomerID</label>
+    <input name="CustomerID" type="number" value="1" required>
+
+    <label>ProductID</label>
+    <input name="ProductID" type="number" value="1" required>
+
+    <label>Quantity</label>
+    <input name="Quantity" type="number" value="1" min="1" required>
+
+    <label>Size</label>
+    <input name="Size" value="M" required>
+
+    <label>Color</label>
+    <input name="Color" value="White" required>
+
+    <label>Shipping Address</label>
+    <textarea name="ShippingAddress" required>100 Main Street</textarea>
+
+    <label>Payment Method</label>
+    <select name="PaymentMethod">
+      <option>Credit Card</option>
+      <option>PayPal</option>
+      <option>Debit Card</option>
+      <option>Cash on Delivery</option>
+    </select>
+
+    <button type="submit">Place Order</button>
+  </form>
+
+  <p id="message"></p>
+
+  <script>
+    const API_URL = window.location.origin;
+
+    document.getElementById('orderForm').addEventListener('submit', async function(event) {
+      event.preventDefault();
+
+      const formData = new FormData(event.target);
+      const order = Object.fromEntries(formData.entries());
+      order.CustomerID = Number(order.CustomerID);
+      order.ProductID = Number(order.ProductID);
+      order.Quantity = Number(order.Quantity);
+
+      const response = await fetch(`${API_URL}/orders`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(order)
+      });
+
+      const result = await response.json();
+      document.getElementById('message').textContent = response.ok
+        ? `Order created. OrderID: ${result.OrderID}, TotalAmount: $${result.TotalAmount}`
+        : result.message;
+    });
+  </script>
+</body>
+</html>

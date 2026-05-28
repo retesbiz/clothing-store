@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Products</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 30px; background: #f6f7fb; color: #222; }
+    nav { margin-bottom: 20px; }
+    nav a { margin-right: 12px; color: #2563eb; text-decoration: none; }
+    table { border-collapse: collapse; width: 100%; background: white; }
+    th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+    th { background: #222; color: white; }
+    button { padding: 6px 10px; cursor: pointer; }
+    #detail { margin-top: 20px; padding: 15px; background: white; border: 1px solid #ddd; }
+    .filters { background: white; padding: 14px; border: 1px solid #ddd; margin-bottom: 18px; display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+    .filters label { display: block; font-size: 13px; font-weight: bold; }
+    .filters input, .filters select { padding: 6px; }
+    .filters button { background: #222; color: white; border: none; padding: 8px 14px; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="products.html">Products</a>
+    <a href="register.html">Register</a>
+    <a href="login.html">Login</a>
+    <a href="order.html">Order</a>
+    <a href="orders.html">My Orders</a>
+    <a href="admin.html">Admin</a>
+  </nav>
+
+  <h1>Product List</h1>
+
+  <div class="filters">
+    <div><label>Category</label><select id="categoryFilter"><option value="">All</option></select></div>
+    <div><label>Keyword</label><input id="keywordFilter" placeholder="e.g. Shirt"></div>
+    <div><label>Min Price</label><input id="minPriceFilter" type="number" min="0" style="width:90px"></div>
+    <div><label>Max Price</label><input id="maxPriceFilter" type="number" min="0" style="width:90px"></div>
+    <div><button onclick="loadProducts()">Search</button></div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Price</th>
+        <th>Stock</th>
+        <th>Category</th>
+        <th>Detail</th>
+      </tr>
+    </thead>
+    <tbody id="productTable"></tbody>
+  </table>
+
+  <div id="detail">Select a product to view details.</div>
+
+  <script>
+    const API_URL = window.location.origin;
+
+    async function loadCategories() {
+      const response = await fetch(`${API_URL}/categories`);
+      const categories = await response.json();
+      const select = document.getElementById('categoryFilter');
+      select.innerHTML = '<option value="">All</option>'
+        + categories.map(c => `<option value="${c.CategoryID}">${c.CategoryName}</option>`).join('');
+    }
+
+    async function loadProducts() {
+      const params = new URLSearchParams();
+      const cat = document.getElementById('categoryFilter').value;
+      const kw = document.getElementById('keywordFilter').value;
+      const min = document.getElementById('minPriceFilter').value;
+      const max = document.getElementById('maxPriceFilter').value;
+      if (cat) params.append('categoryId', cat);
+      if (kw) params.append('keyword', kw);
+      if (min) params.append('minPrice', min);
+      if (max) params.append('maxPrice', max);
+
+      const response = await fetch(`${API_URL}/products?${params.toString()}`);
+      const products = await response.json();
+      const table = document.getElementById('productTable');
+
+      table.innerHTML = products.length === 0
+        ? `<tr><td colspan="6">No products match your search.</td></tr>`
+        : products.map(product => `
+            <tr>
+              <td>${product.ProductID}</td>
+              <td>${product.ProductName}</td>
+              <td>$${product.Price}</td>
+              <td>${product.StockQuantity}</td>
+              <td>${product.CategoryName}</td>
+              <td><button onclick="loadDetail(${product.ProductID})">View</button></td>
+            </tr>
+          `).join('');
+    }
+
+    async function loadDetail(productID) {
+      const response = await fetch(`${API_URL}/products/${productID}`);
+      const product = await response.json();
+      document.getElementById('detail').innerHTML = `
+        <h2>${product.ProductName}</h2>
+        <p><strong>Description:</strong> ${product.Description || '-'}</p>
+        <p><strong>Price:</strong> $${product.Price}</p>
+        <p><strong>Stock:</strong> ${product.StockQuantity}</p>
+        <p><strong>Category:</strong> ${product.CategoryName}</p>
+        <p><strong>Added By:</strong> ${product.AddedByAdmin}</p>
+        <p><a href="order.html">Place an order for this product</a></p>
+      `;
+    }
+
+    loadCategories();
+    loadProducts();
+  </script>
+</body>
+</html>

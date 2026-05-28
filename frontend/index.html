@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Online Clothing Store</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; margin: 0; background: #f6f7fb; color: #222; }
+    nav { background: #222; padding: 14px 30px; }
+    nav a { margin-right: 18px; color: white; text-decoration: none; font-weight: 500; }
+    nav a:hover { color: #93c5fd; }
+
+    .hero {
+      background: linear-gradient(135deg, #1e293b 0%, #2563eb 100%);
+      color: white;
+      padding: 70px 30px;
+      text-align: center;
+    }
+    .hero h1 { font-size: 42px; margin: 0 0 12px 0; }
+    .hero p { font-size: 18px; max-width: 720px; margin: 0 auto 24px auto; opacity: 0.92; }
+    .hero .cta a {
+      display: inline-block;
+      background: white;
+      color: #1e293b;
+      padding: 12px 26px;
+      border-radius: 4px;
+      text-decoration: none;
+      font-weight: bold;
+      margin: 6px;
+    }
+    .hero .cta a.secondary { background: transparent; color: white; border: 2px solid white; }
+
+    main { max-width: 1100px; margin: 0 auto; padding: 40px 30px; }
+    section { margin-bottom: 50px; }
+    section h2 { border-bottom: 2px solid #222; padding-bottom: 8px; }
+
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+    .card { background: white; padding: 20px; border: 1px solid #ddd; border-radius: 6px; }
+    .card h3 { margin-top: 0; color: #2563eb; }
+
+    .role-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .role { background: white; padding: 22px; border: 1px solid #ddd; border-radius: 6px; }
+    .role h3 { margin-top: 0; }
+    .role ul { padding-left: 20px; }
+    .role .actions { margin-top: 14px; }
+    .role .actions a {
+      display: inline-block;
+      background: #222; color: white;
+      padding: 8px 14px; margin-right: 6px;
+      border-radius: 4px; text-decoration: none; font-size: 14px;
+    }
+
+    table { border-collapse: collapse; width: 100%; background: white; }
+    th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+    th { background: #222; color: white; }
+
+    .stack-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .tier { background: white; padding: 18px; border: 1px solid #ddd; border-radius: 6px; text-align: center; }
+    .tier .label { color: #6b7280; font-size: 13px; text-transform: uppercase; }
+    .tier .tech { font-size: 18px; font-weight: bold; margin-top: 6px; color: #1e293b; }
+
+    footer { background: #222; color: #cbd5e1; text-align: center; padding: 20px; font-size: 14px; }
+
+    @media (max-width: 700px) {
+      .role-grid, .stack-grid { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 30px; }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="products.html">Products</a>
+    <a href="register.html">Register</a>
+    <a href="login.html">Login</a>
+    <a href="order.html">Order</a>
+    <a href="orders.html">My Orders</a>
+    <a href="admin.html">Admin</a>
+  </nav>
+
+  <header class="hero">
+    <h1>Online Clothing Store</h1>
+    <p>A relational database system that manages customers, products, orders, payments, and shipments for an e-commerce clothing platform.</p>
+    <div class="cta">
+      <a href="products.html">Browse Products</a>
+      <a class="secondary" href="register.html">Create an Account</a>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <h2>Project Objective</h2>
+      <p>
+        This project designs a relational database system for an online clothing store.
+        The system manages customer data, product information, orders, payments, and shipments.
+        It ensures data integrity, reduces redundancy, and enables efficient data retrieval.
+      </p>
+    </section>
+
+    <section>
+      <h2>System Features</h2>
+      <div class="cards">
+        <div class="card">
+          <h3>Customer Registration & Login</h3>
+          <p>Customers can register accounts and log in to browse products and place orders.</p>
+        </div>
+        <div class="card">
+          <h3>View Product List</h3>
+          <p>Browse products filtered by category, keyword, or price range.</p>
+        </div>
+        <div class="card">
+          <h3>View Product Details</h3>
+          <p>See full information including description, price, stock, sizes, and colors.</p>
+        </div>
+        <div class="card">
+          <h3>Place Order</h3>
+          <p>Place an order with product, quantity, size, color, address, and payment method.</p>
+        </div>
+        <div class="card">
+          <h3>View Order History</h3>
+          <p>Review past orders including date, total amount, and order status.</p>
+        </div>
+        <div class="card">
+          <h3>Administrator Management</h3>
+          <p>Administrators manage product inventory and monitor all customer orders.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>System Users</h2>
+      <div class="role-grid">
+        <div class="role">
+          <h3>Customer</h3>
+          <ul>
+            <li>Register and log into the system</li>
+            <li>Browse clothing products</li>
+            <li>Place orders</li>
+            <li>View their order history</li>
+          </ul>
+          <div class="actions">
+            <a href="register.html">Register</a>
+            <a href="products.html">Products</a>
+            <a href="order.html">Place Order</a>
+          </div>
+        </div>
+        <div class="role">
+          <h3>Administrator</h3>
+          <ul>
+            <li>Managing product information</li>
+            <li>Updating stock levels</li>
+            <li>Monitoring and viewing customer orders</li>
+          </ul>
+          <div class="actions">
+            <a href="admin.html">Admin Dashboard</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Core Data Entities</h2>
+      <table>
+        <thead>
+          <tr><th>Entity</th><th>Key Attributes</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Customer</td><td>CustomerID, Name, Email, Password, PhoneNumber, Address</td></tr>
+          <tr><td>Administrator</td><td>AdminID, Username, Password</td></tr>
+          <tr><td>Category</td><td>CategoryID, CategoryName</td></tr>
+          <tr><td>Product</td><td>ProductID, ProductName, Description, Price, StockQuantity, CategoryID, AdminID</td></tr>
+          <tr><td>OrderTable</td><td>OrderID, CustomerID, OrderDate, TotalAmount, OrderStatus</td></tr>
+          <tr><td>Order_Item</td><td>OrderID, ProductID, Quantity, Subtotal, Size, Color</td></tr>
+          <tr><td>Payment</td><td>PaymentID, OrderID, PaymentMethod, PaymentStatus, PaymentDate</td></tr>
+          <tr><td>Shipment</td><td>ShipmentID, OrderID, ShippingAddress, ShipmentStatus, TrackingNumber</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Technology Stack</h2>
+      <div class="stack-grid">
+        <div class="tier">
+          <div class="label">Frontend (Presentation)</div>
+          <div class="tech">HTML, CSS, JavaScript</div>
+        </div>
+        <div class="tier">
+          <div class="label">Backend (Application)</div>
+          <div class="tech">Node.js (Express)</div>
+        </div>
+        <div class="tier">
+          <div class="label">Database</div>
+          <div class="tech">MySQL</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>API Endpoints</h2>
+      <table>
+        <thead>
+          <tr><th>Endpoint</th><th>Method</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>/users</td><td>POST</td><td>Register a new customer</td></tr>
+          <tr><td>/users/login</td><td>POST</td><td>Customer login</td></tr>
+          <tr><td>/products</td><td>GET</td><td>Get product list</td></tr>
+          <tr><td>/products/:id</td><td>GET</td><td>Get product details</td></tr>
+          <tr><td>/orders</td><td>POST</td><td>Place a new order</td></tr>
+          <tr><td>/orders/customer/:id</td><td>GET</td><td>View customer order history</td></tr>
+          <tr><td>/admin/products/:id</td><td>PUT</td><td>Update product stock</td></tr>
+          <tr><td>/admin/products/:id</td><td>DELETE</td><td>Delete a product</td></tr>
+          <tr><td>/admin/orders</td><td>GET</td><td>View all orders</td></tr>
+          <tr><td>/admin/orders/:id</td><td>PUT</td><td>Update order status</td></tr>
+          <tr><td>/categories</td><td>GET</td><td>List all categories</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Requirement Coverage</h2>
+      <table>
+        <thead><tr><th>Requirement</th><th>Where it is implemented</th></tr></thead>
+        <tbody>
+          <tr><td>F1. Register & Login</td><td><a href="register.html">register.html</a>, <a href="login.html">login.html</a></td></tr>
+          <tr><td>F2. View Product List</td><td><a href="products.html">products.html</a> (category, keyword, price filters)</td></tr>
+          <tr><td>F3. View Product Details</td><td><a href="products.html">products.html</a> &rarr; "View"</td></tr>
+          <tr><td>F4. Place Order</td><td><a href="order.html">order.html</a></td></tr>
+          <tr><td>F5. View Order History</td><td><a href="orders.html">orders.html</a></td></tr>
+          <tr><td>F6. Admin Manage Products</td><td><a href="admin.html">admin.html</a> (add / update stock / delete)</td></tr>
+          <tr><td>F7. Admin View Orders</td><td><a href="admin.html">admin.html</a> (view + update status)</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer>
+    Database Systems 2745 &middot; Online Clothing Store Database System
+  </footer>
+</body>
+</html>
