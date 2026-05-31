@@ -17,6 +17,8 @@
     .filters label { display: block; font-size: 13px; font-weight: bold; }
     .filters input, .filters select { padding: 6px; }
     .filters button { background: #222; color: white; border: none; padding: 8px 14px; }
+    .muted { color: #6b7280; }
+    .error { color: #b91c1c; }
   </style>
 </head>
 <body>
@@ -51,7 +53,9 @@
         <th>Detail</th>
       </tr>
     </thead>
-    <tbody id="productTable"></tbody>
+    <tbody id="productTable">
+      <tr><td colspan="6" class="muted">Loading products...</td></tr>
+    </tbody>
   </table>
 
   <div id="detail">Select a product to view details.</div>
@@ -59,55 +63,81 @@
   <script>
     const API_URL = window.location.origin;
 
+    async function fetchJson(url) {
+      const response = await fetch(url);
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(data.error || data.message || `Request failed (${response.status})`);
+      }
+      return data;
+    }
+
     async function loadCategories() {
-      const response = await fetch(`${API_URL}/categories`);
-      const categories = await response.json();
-      const select = document.getElementById('categoryFilter');
-      select.innerHTML = '<option value="">All</option>'
-        + categories.map(c => `<option value="${c.CategoryID}">${c.CategoryName}</option>`).join('');
+      try {
+        const categories = await fetchJson(`${API_URL}/categories`);
+        document.getElementById('categoryFilter').innerHTML =
+          '<option value="">All</option>'
+          + categories.map(c => `<option value="${c.CategoryID}">${c.CategoryName}</option>`).join('');
+      } catch (err) {
+        console.error('Failed to load categories:', err);
+      }
     }
 
     async function loadProducts() {
+      const table = document.getElementById('productTable');
+      table.innerHTML = `<tr><td colspan="6" class="muted">Loading products...</td></tr>`;
+
       const params = new URLSearchParams();
       const cat = document.getElementById('categoryFilter').value;
-      const kw = document.getElementById('keywordFilter').value;
+      const kw  = document.getElementById('keywordFilter').value;
       const min = document.getElementById('minPriceFilter').value;
       const max = document.getElementById('maxPriceFilter').value;
       if (cat) params.append('categoryId', cat);
-      if (kw) params.append('keyword', kw);
+      if (kw)  params.append('keyword', kw);
       if (min) params.append('minPrice', min);
       if (max) params.append('maxPrice', max);
 
-      const response = await fetch(`${API_URL}/products?${params.toString()}`);
-      const products = await response.json();
-      const table = document.getElementById('productTable');
-
-      table.innerHTML = products.length === 0
-        ? `<tr><td colspan="6">No products match your search.</td></tr>`
-        : products.map(product => `
-            <tr>
-              <td>${product.ProductID}</td>
-              <td>${product.ProductName}</td>
-              <td>$${product.Price}</td>
-              <td>${product.StockQuantity}</td>
-              <td>${product.CategoryName}</td>
-              <td><button onclick="loadDetail(${product.ProductID})">View</button></td>
-            </tr>
-          `).join('');
+      try {
+        const products = await fetchJson(`${API_URL}/products?${params.toString()}`);
+        if (!Array.isArray(products) || products.length === 0) {
+          table.innerHTML = `<tr><td colspan="6" class="muted">No products match your search.</td></tr>`;
+          return;
+        }
+        table.innerHTML = products.map(p => `
+          <tr>
+            <td>${p.ProductID}</td>
+            <td>${p.ProductName}</td>
+            <td>$${Number(p.Price).toFixed(2)}</td>
+            <td>${p.StockQuantity}</td>
+            <td>${p.CategoryName}</td>
+            <td><button onclick="loadDetail(${p.ProductID})">View</button></td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        table.innerHTML = `<tr><td colspan="6" class="error">Could not load products: ${err.message}</td></tr>`;
+      }
     }
 
     async function loadDetail(productID) {
-      const response = await fetch(`${API_URL}/products/${productID}`);
-      const product = await response.json();
-      document.getElementById('detail').innerHTML = `
-        <h2>${product.ProductName}</h2>
-        <p><strong>Description:</strong> ${product.Description || '-'}</p>
-        <p><strong>Price:</strong> $${product.Price}</p>
-        <p><strong>Stock:</strong> ${product.StockQuantity}</p>
-        <p><strong>Category:</strong> ${product.CategoryName}</p>
-        <p><strong>Added By:</strong> ${product.AddedByAdmin}</p>
-        <p><a href="order.html">Place an order for this product</a></p>
-      `;
+      const detail = document.getElementById('detail');
+      detail.innerHTML = `<p class="muted">Loading product #${productID}...</p>`;
+      detail.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      try {
+        const product = await fetchJson(`${API_URL}/products/${productID}`);
+        detail.innerHTML = `
+          <h2>${product.ProductName}</h2>
+          <p><strong>Product ID:</strong> ${product.ProductID}</p>
+          <p><strong>Description:</strong> ${product.Description || '-'}</p>
+          <p><strong>Price:</strong> $${Number(product.Price).toFixed(2)}</p>
+          <p><strong>Stock:</strong> ${product.StockQuantity}</p>
+          <p><strong>Category:</strong> ${product.CategoryName}</p>
+          <p><strong>Added By:</strong> ${product.AddedByAdmin || '-'}</p>
+          <p><a href="order.html">Place an order for this product</a></p>
+        `;
+      } catch (err) {
+        detail.innerHTML = `<p class="error">Could not load product detail: ${err.message}</p>`;
+      }
     }
 
     loadCategories();
